@@ -172,7 +172,9 @@ export function deriveAdminReportData(report) {
   // months romance and social magnetism peak for this person.
   const peachBlossomStar = shenSha.find((s) => s.key === "peachBlossom");
   const peachBlossomAnimal = peachBlossomStar?.branch?.animal || null;
-  const peachBlossomMonth = peachBlossomAnimal ? ANIMAL_TO_MONTH[peachBlossomAnimal] : null;
+  const peachBlossomMonth = peachBlossomAnimal
+    ? monthlyOutlook.find((m) => m.branchAnimal === peachBlossomAnimal)?.monthName || ANIMAL_TO_MONTH[peachBlossomAnimal]
+    : null;
   // 2020 = Rat year (index 0); cycle repeats every 12 years
   // This year's rating for the Peach Blossom month, so the report never calls
   // a month a romantic peak while the Monthly Outlook rates it Challenging.
@@ -181,7 +183,8 @@ export function deriveAdminReportData(report) {
   // year-branch one above.
   const peachBlossomDay = peachBlossomStar?.dayBranch
     ? (() => {
-        const month = ANIMAL_TO_MONTH[peachBlossomStar.dayBranch.animal] || null;
+        const animal = peachBlossomStar.dayBranch.animal;
+        const month = monthlyOutlook.find((m) => m.branchAnimal === animal)?.monthName || ANIMAL_TO_MONTH[animal] || null;
         return {
           animal: peachBlossomStar.dayBranch.animal,
           inPillars: peachBlossomStar.dayBranchIn || [],
@@ -331,7 +334,7 @@ export function deriveAdminReportData(report) {
   // Best months: the top 3 by Monthly Outlook rating (Excellent, then Good,
   // then Mixed) from the Wealth "Easiest months" plus any Wealth-focus month
   // (never a Challenging/Difficult one or a Pace yourself month). Ties go to
-  // the Wealth "Easiest months", then the earlier month; shown in calendar order.
+  // the Wealth "Easiest months", then the earlier month; shown in Bazi-year order (Feb to Jan).
   const RATING_RANK = { Excellent: 0, Good: 1, Mixed: 2 };
   const ratingOf = (monthName) => monthlyOutlook.find((m) => m.monthName === monthName)?.rating || null;
   const bestMoneyMonths = monthlyOutlook
@@ -341,10 +344,10 @@ export function deriveAdminReportData(report) {
       (a, b) =>
         RATING_RANK[a.rating] - RATING_RANK[b.rating] ||
         wealthStrongMonths.includes(b.monthName) - wealthStrongMonths.includes(a.monthName) ||
-        a.month - b.month
+        monthlyOutlook.indexOf(a) - monthlyOutlook.indexOf(b)
     )
     .slice(0, 3)
-    .sort((a, b) => a.month - b.month)
+    .sort((a, b) => monthlyOutlook.indexOf(a) - monthlyOutlook.indexOf(b))
     .map((m) => m.monthName);
   const moneySnapshot = {
     year: coverYear,

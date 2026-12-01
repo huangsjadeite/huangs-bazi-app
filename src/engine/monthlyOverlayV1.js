@@ -266,11 +266,14 @@ export function buildMonthlyOverlayV1({
   const voidBranches = pillars?.day ? getVoidBranches(pillars.day) : [];
   const stars = shenSha?.stars || [];
 
-  const months = MONTH_NAMES.map((monthName, index) => {
-    const monthNumber = index + 1;
-    // January falls before the solar new year (立春, ~4 Feb), so it belongs to
-    // the previous Chinese year and takes that year's month stems and Tai Sui.
-    const monthYearPillar = calculateYearPillar({ year: selectedYear, month: monthNumber, day: 15 });
+  // The Bazi year runs from 立春 (~4 Feb) to the next 立春, so the twelve
+  // months are February of the selected year to January of the next. January
+  // keeps the selected year's Tai Sui and is labelled with its own year.
+  const months = MONTH_NAMES.map((_, index) => {
+    const monthNumber = ((index + 1) % 12) + 1;
+    const calendarYear = monthNumber === 1 ? selectedYear + 1 : selectedYear;
+    const monthName = monthNumber === 1 ? `January ${calendarYear}` : MONTH_NAMES[monthNumber - 1];
+    const monthYearPillar = calculateYearPillar({ year: calendarYear, month: monthNumber, day: 15 });
     const monthPillar = calculateMonthPillar(
       { month: monthNumber, day: 15 },
       monthYearPillar
@@ -352,7 +355,7 @@ export function buildMonthlyOverlayV1({
     return {
       month: monthNumber,
       monthName,
-      year: selectedYear,
+      year: calendarYear,
       chinese,
       stemName: monthPillar.stem.label,
       branchKey,

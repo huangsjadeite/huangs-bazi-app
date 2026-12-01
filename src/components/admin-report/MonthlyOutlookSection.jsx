@@ -28,7 +28,7 @@ export default function MonthlyOutlookSection({ monthlyOutlook, selectedYear }) 
   return (
     <div className="mt-8">
       <h3 className="text-xl font-bold text-slate-950">
-        🗓️ Monthly Outlook (流月) — {selectedYear || ""}
+        🗓️ Monthly Outlook (流月) — {selectedYear ? `Feb ${selectedYear} to Jan ${selectedYear + 1}` : ""}
       </h3>
       <p className="mt-2 text-sm leading-6 text-stone-600">
         The smallest layer of luck. Each Chinese month has its own pillar, read against your chart in layers: whether
@@ -39,7 +39,8 @@ export default function MonthlyOutlookSection({ monthlyOutlook, selectedYear }) 
         Luck Pillar, so a Challenging month in a supportive decade is a speed bump, not a setback.
       </p>
       <p className="mt-1 text-xs text-stone-400">
-        Chinese months start around the 4th–8th of each Western month (at the solar term), and each has a fixed
+        The Bazi year starts at 立春 (the Start of Spring, around 4 February), so this outlook runs from February to
+        the following January. Chinese months start around the 4th–8th of each Western month (at the solar term), and each has a fixed
         zodiac animal: Tiger is always the first month of spring, Rabbit the second, and so on. This is not related
         to the Western zodiac.
       </p>
